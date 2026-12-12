@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enter-failsafe"
+description = "Enables the enter_failsafe command without any pre-configured scope."
+commands.allow = ["enter_failsafe"]
+
+[[permission]]
+identifier = "deny-enter-failsafe"
+description = "Denies the enter_failsafe command without any pre-configured scope."
+commands.deny = ["enter_failsafe"]

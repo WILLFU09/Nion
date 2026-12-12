@@ -1,0 +1,24 @@
+name: Nion Mac preview
+on:
+  push:
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.repository == 'WILLFU09/Nion' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: bash mac/build.sh
+      - run: bash mac/verify.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: Nion-arm64-${{ github.run_id }}
+          path: artifacts/
+          retention-days: 7

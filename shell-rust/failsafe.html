@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白境 Baijing · 急救还原页</title>
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #FFFFFF;
+      --ink: #1C1C1A;
+      --muted: #5C5C56;
+      --subtle: #63635D;
+      --line: rgba(28, 28, 26, 0.08);
+      --line-strong: rgba(28, 28, 26, 0.14);
+      --amber: #8C4E03;
+      --amber-bg: rgba(140, 78, 3, 0.09);
+      --green: #166534;
+      --green-bg: rgba(22, 101, 52, 0.08);
+      --red: #A31E15;
+      --red-bg: rgba(163, 30, 21, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px 56px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: rise 240ms var(--ease) both;
+    }
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--amber);
+      background: var(--amber-bg);
+      margin-bottom: 10px;
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .lead {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .shortcut-hint {
+      font-size: 11.5px;
+      color: var(--subtle);
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 6px 24px rgba(28, 28, 26, 0.035);
+      transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .reason-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      color: var(--subtle);
+      letter-spacing: 0.04em;
+    }
+    .reason-text {
+      font-size: 14px;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .reassure {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 140ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease);
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ink);
+      color: #F8F8F6;
+    }
+    .btn-primary:hover:not(:disabled) { background: #2E2E2B; }
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #F3F3EF;
+      border-color: rgba(28, 28, 26, 0.22);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(28, 28, 26, 0.045);
+      color: var(--ink);
+    }
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      animation: rise 180ms var(--ease) both;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.info { background: rgba(28, 28, 26, 0.05); color: var(--ink); }
+    .status-banner.ok { background: var(--green-bg); color: var(--green); }
+    .status-banner.err { background: var(--red-bg); color: var(--red); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .snap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .snap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(248, 248, 246, 0.65);
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .snap-item:hover {
+      background: #FFFFFF;
+      border-color: var(--line-strong);
+    }
+    .snap-meta { min-width: 0; }
+    .snap-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .snap-sub {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(28, 28, 26, 0.06);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .pill.pinned {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { color: var(--ink); }
+    pre.logs {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #F1F1ED;
+      border: 1px solid var(--line);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #3B3B37;
+      max-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--subtle);
+      padding: 0 4px;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div>
+        <div class="badge"><span class="badge-dot"></span>只读急救保护模式</div>
+        <h1>白境已为你切入安全还原页</h1>
+        <p class="lead">当前界面出现异常或由你手动触发了熔断保护，随时可以一键回到稳定状态。</p>
+      </div>
+      <div class="shortcut-hint">Ctrl + Shift + K</div>
+    </header>
+
+    <section class="card">
+      <div class="reason-box">
+        <div class="eyebrow">触发原因</div>
+        <div class="reason-text" id="reasonText">正在读取诊断信息…</div>
+      </div>
+
+      <div class="reassure">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>放心还原：回退版本只会恢复界面与代码，你的长期记忆 <strong>ECHO.md</strong> 与历史记录不会丢失。</span>
+      </div>
+
+      <div class="actions">
+        <button id="btnRollbackLatest" class="btn-primary" disabled>一键退回上一稳定版本</button>
+        <button id="btnReload" class="btn-secondary">重试加载白板</button>
+        <button id="btnRestart" class="btn-secondary">重启内核</button>
+        <button id="btnOpenDir" class="btn-ghost">打开本地目录</button>
+      </div>
+
+      <div id="statusBanner" class="status-banner"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div class="section-title">可回退的稳定快照</div>
+        <button id="btnRefresh" class="btn-ghost">刷新列表</button>
+      </div>
+      <div id="snapList" class="snap-list">
+        <div class="empty">正在向本地内核查询快照列表…</div>
+      </div>
+
+      <details id="logDetails" style="margin-top: 16px;">
+        <summary>
+          <span>查看内核最近运行日志</span>
+          <span style="font-size: 11px;">展开 / 收起</span>
+        </summary>
+        <pre id="coreLogs" class="logs">暂无日志</pre>
+      </details>
+    </section>
+
+    <footer class="footer-meta">
+      <span id="workspaceMeta">工作区：读取中…</span>
+      <span id="portMeta">本地端口：--</span>
+    </footer>
+  </main>
+
+  <script>
+    const tauriInvoke = window.__TAURI__?.core?.invoke;
+    let shellInfo = window.__DABAIKE_SHELL__ || { port: 0, token: "", reason: "", workspaceDir: "" };
+    let snapshots = [];
+    let busy = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showStatus(msg, kind = "info") {
+      const el = $("statusBanner");
+      el.textContent = msg;
+      el.className = "status-banner show " + kind;
+    }
+
+    function setBusy(next) {
+      busy = next;
+      $("btnReload").disabled = next;
+      $("btnRestart").disabled = next;
+      $("btnRefresh").disabled = next;
+      $("btnRollbackLatest").disabled = next || snapshots.length === 0;
+      document.querySelectorAll(".snap-rollback-btn").forEach((b) => { b.disabled = next; });
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "刚刚";
+      const d = typeof ts === "number" ? new Date(ts) : new Date(ts);
+      if (Number.isNaN(d.getTime())) return String(ts);
+      const diff = Math.max(0, Date.now() - d.getTime());
+      if (diff < 60000) return "刚刚";
+      if (diff < 3600000) return Math.floor(diff / 60000) + " 分钟前";
+      if (diff < 86400000) return Math.floor(diff / 3600000) + " 小时前";
+      return d.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function sourceLabel(src) {
+      if (src === "auto") return "对话前";
+      if (src === "external") return "外部稳定";
+      if (src === "manual") return "手动保存";
+      return src || "快照";
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function loadShellInfo() {
+      if (tauriInvoke) {
+        try {
+          const info = await tauriInvoke("get_shell_info");
+          if (info) shellInfo = { ...shellInfo, ...info };
+        } catch (_) {}
+      }
+      $("reasonText").textContent = shellInfo.reason || "页面长时间无响应或手动进入急救还原模式";
+      $("workspaceMeta").textContent = "工作区：" + (shellInfo.workspaceDir || "未初始化");
+      $("portMeta").textContent = shellInfo.port ? ("本地端口：127.0.0.1:" + shellInfo.port) : "内核尚未就绪";
+    }
+
+    async function fetchSnapshots() {
+      const listEl = $("snapList");
+      listEl.innerHTML = '<div class="empty">正在读取快照…</div>';
+      try {
+        let data;
+        if (tauriInvoke) {
+          data = await tauriInvoke("failsafe_list_snapshots");
+        } else if (shellInfo.port) {
+          const res = await fetch("/api/snapshots", {
+            headers: shellInfo.token ? { "X-Dabaike-Token": shellInfo.token } : {}
+          });
+          const body = await res.json().catch(() => null);
+          if (!res.ok || body?.ok === false) {
+            throw new Error(body?.error || ("HTTP " + res.status));
+          }
+          data = body;
+        }
+        const items = Array.isArray(data) ? data : (data?.snapshots || []);
+        snapshots = items;
+        renderSnapshots();
+      } catch (err) {
+        snapshots = [];
+        $("btnRollbackLatest").disabled = true;
+        listEl.innerHTML = '<div class="empty">暂时无法连接本地内核获取快照（' + escapeHtml(err?.message || err) + '）。请先点击「重启内核」。</div>';
+      }
+    }
+
+    function renderSnapshots() {
+      const listEl = $("snapList");
+      if (!snapshots.length) {
+        $("btnRollbackLatest").disabled = true;
+        listEl.innerHTML = '<div class="empty">当前还没有历史快照，可以直接点击「重启内核」或「重试加载白板」。</div>';
+        return;
+      }
+      $("btnRollbackLatest").disabled = busy;
+      listEl.innerHTML = snapshots.slice(0, 12).map((s) => {
+        const id = escapeHtml(s.id);
+        const title = escapeHtml(s.title || "稳定版本");
+        const time = formatTime(s.createdAt || s.created_at);
+        const src = sourceLabel(s.source);
+        const pin = s.pinned ? '<span class="pill pinned">已固定基线</span>' : "";
+        return (
+          '<div class="snap-item">' +
+            '<div class="snap-meta">' +
+              '<div class="snap-title">' + title + '</div>' +
+              '<div class="snap-sub">' +
+                '<span class="pill">' + escapeHtml(src) + '</span>' +
+                pin +
+                '<span>' + escapeHtml(time) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button class="btn-secondary snap-rollback-btn" data-id="' + id + '">退回到此版</button>' +
+          '</div>'
+        );
+      }).join("");
+
+      listEl.querySelectorAll(".snap-rollback-btn").forEach((btn) => {
+        btn.addEventListener("click", () => rollbackById(btn.getAttribute("data-id")));
+      });
+    }
+
+    async function rollbackById(id) {
+      if (!id || busy) return;
+      setBusy(true);
+      showStatus("正在回退代码快照并重新编译白板，ECHO.md 记忆保持不动…", "info");
+      try {
+        let result;
+        if (tauriInvoke) {
+          result = await tauriInvoke("failsafe_rollback", { id: String(id) });
+        } else {
+          const res = await fetch("/api/snapshots/" + encodeURIComponent(id) + "/rollback", {
+            method: "POST",
+            headers: shellInfo.token ? { "X-Dabaike-Token": shellInfo.token } : {}
+          });
+          const body = await res.json().catch(() => null);
+          if (!res.ok || body?.ok === false) throw new Error(body?.error || ("HTTP " + res.status));
+          result = body;
+        }
+        if (result?.build && result.build.ok === false) {
+          throw new Error(result.build.error || "回退后的快照编译未通过");
+        }
+        showStatus("已退回稳定版本，正在重新进入白板…", "ok");
+        setTimeout(async () => {
+          try {
+            if (tauriInvoke) {
+              await tauriInvoke("reload_canvas");
+            } else if (shellInfo.port) {
+              location.href = "http://127.0.0.1:" + shellInfo.port + "/?token=" + encodeURIComponent(shellInfo.token);
+            } else {
+              throw new Error("内核端口未就绪");
+            }
+          } catch (navErr) {
+            showStatus("回退已完成，但重进白板失败：" + (navErr?.message || navErr), "err");
+            setBusy(false);
+          }
+        }, 450);
+      } catch (err) {
+        showStatus("回退失败：" + (err?.message || err) + "。可尝试先点击「重启内核」。", "err");
+        setBusy(false);
+      }
+    }
+
+    async function loadLogs() {
+      if (!tauriInvoke) return;
+      try {
+        const lines = await tauriInvoke("get_core_logs");
+        $("coreLogs").textContent = (Array.isArray(lines) && lines.length) ? lines.join("\n") : "当前暂无内核日志输出。";
+      } catch (_) {}
+    }
+
+    $("btnRollbackLatest").addEventListener("click", () => {
+      if (!snapshots.length) return;
+      const target = snapshots.find((s) => s.pinned) || snapshots[0];
+      rollbackById(target.id);
+    });
+
+    $("btnReload").addEventListener("click", async () => {
+      if (busy) return;
+      setBusy(true);
+      showStatus("正在重新加载白板…", "info");
+      try {
+        if (tauriInvoke) {
+          await tauriInvoke("reload_canvas");
+        } else if (shellInfo.port) {
+          location.href = "http://127.0.0.1:" + shellInfo.port + "/?token=" + encodeURIComponent(shellInfo.token);
+        } else {
+          throw new Error("内核尚未就绪，请先点击「重启内核」");
+        }
+      } catch (err) {
+        showStatus("重新加载失败：" + (err?.message || err), "err");
+        setBusy(false);
+      }
+    });
+
+    $("btnRestart").addEventListener("click", async () => {
+      if (busy) return;
+      setBusy(true);
+      showStatus("正在清理旧进程并重启本地内核…", "info");
+      try {
+        if (!tauriInvoke) throw new Error("当前不在桌面壳环境中");
+        await tauriInvoke("restart_core");
+        showStatus("内核已重启并就绪，正在返回白板…", "ok");
+      } catch (err) {
+        showStatus("重启失败：" + (err?.message || err), "err");
+        await loadLogs();
+        $("logDetails").open = true;
+        setBusy(false);
+      }
+    });
+
+    $("btnOpenDir").addEventListener("click", () => {
+      if (tauriInvoke) tauriInvoke("open_workspace_dir").catch(() => {});
+    });
+
+    $("btnRefresh").addEventListener("click", () => {
+      fetchSnapshots();
+      loadLogs();
+    });
+
+    $("logDetails").addEventListener("toggle", (e) => {
+      if (e.target.open) loadLogs();
+    });
+
+    (async () => {
+      await loadShellInfo();
+      await fetchSnapshots();
+      await loadLogs();
+    })();
+  </script>
+</body>
+</html>

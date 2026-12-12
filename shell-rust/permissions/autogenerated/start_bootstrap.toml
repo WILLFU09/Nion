@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-start-bootstrap"
+description = "Enables the start_bootstrap command without any pre-configured scope."
+commands.allow = ["start_bootstrap"]
+
+[[permission]]
+identifier = "deny-start-bootstrap"
+description = "Denies the start_bootstrap command without any pre-configured scope."
+commands.deny = ["start_bootstrap"]

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nion</title>
+  <link rel="stylesheet" href="./ink.css" />
+  <style>
+    :root {
+      --ink: #1D1D1F;
+      --muted: #6E6E73;
+      --hover: rgba(15, 23, 42, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #F2F0E5;
+        --muted: #878580;
+        --hover: rgba(255, 255, 255, 0.08);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      user-select: none;
+    }
+    body { display: grid; place-items: center; position: relative; overflow: hidden; }
+    #intro {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+    }
+    #intro:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+    #ink { opacity: 0; }
+    .playing #ink { opacity: 1; }
+    .drag-bar {
+      position: fixed;
+      z-index: 1;
+      inset: 0 0 auto 0;
+      height: 44px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 8px;
+      gap: 2px;
+    }
+    .win-btn {
+      width: 34px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .win-btn:hover { background: var(--hover); color: var(--ink); }
+    .win-btn.close:hover { background: #FF3B30; color: #FFFFFF; }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .cinematic .mark { display: none; }
+    .cinematic .title, .cinematic .label { opacity: 0; }
+    .cinematic.signed .title { opacity: 1; transition: opacity 300ms var(--ease); }
+    .cinematic.settled .label { opacity: 1; transition: opacity 180ms ease 400ms; }
+    .label {
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .win-btn { transition: none; }
+    }
+  </style>
+</head>
+<body id="nion-splash">
+  <div class="mark" aria-hidden="true"></div>
+  <button id="intro" type="button" hidden aria-label="跳过开场动画" aria-keyshortcuts="Escape">
+    <video id="ink" muted playsinline disablepictureinpicture aria-hidden="true"></video>
+  </button>
+  <div class="drag-bar" data-tauri-drag-region>
+    <button class="win-btn" type="button" aria-label="最小化" onclick="window.__TAURI__?.core?.invoke('window_minimize')">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2 6h8"/></svg>
+    </button>
+    <button class="win-btn close" type="button" aria-label="隐藏窗口" onclick="window.__TAURI__?.core?.invoke('window_close')">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+    </button>
+  </div>
+  <div class="stage" data-tauri-drag-region>
+    <div class="title">NION</div>
+    <div class="label" id="status" role="status">正在唤醒 Nion…</div>
+  </div>
+  <script>
+    const intro = document.getElementById('intro');
+    const ink = document.getElementById('ink');
+    const state = document.body.classList;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let finished = false;
+    const timeout = setTimeout(skip, 3000);
+
+    function finish(holdFrame) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      if (holdFrame) {
+        state.add('signed', 'settled');
+        intro.disabled = true;
+      } else {
+        ink.pause();
+        intro.hidden = true;
+        state.remove('cinematic', 'playing', 'signed');
+      }
+      window.__TAURI__?.event.emit('nion:splash-finished').catch(console.warn);
+    }
+
+    function skip() { finish(false); }
+    if (reduced.matches || document.hidden) {
+      skip();
+    } else {
+      state.add('cinematic');
+      intro.hidden = false;
+      intro.onclick = skip;
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') skip(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) skip(); });
+      reduced.addEventListener('change', e => { if (e.matches) skip(); });
+      ink.onplaying = () => state.add('playing');
+      ink.ontimeupdate = () => { if (ink.currentTime >= 1.2) state.add('signed'); };
+      ink.onended = () => finish(true);
+      ink.onerror = skip;
+      ink.src = './ink.mp4';
+      ink.play().catch(skip);
+    }
+  </script>
+</body>
+</html>

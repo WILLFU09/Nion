@@ -1,0 +1,45 @@
+/* One coordinate system for playback, the still fallback and the first canvas paint. */
+#nion-splash, #nion-hold {
+  --film-height: min(100vh, 180vw);
+  --ink-center: 46%;
+  /* The last ink pixel is 172 px below center in the 1080 px film. */
+  --title-top: calc(var(--ink-center) + var(--film-height) * 172 / 1080 + clamp(14px, 2.8vh, 32px));
+  background-color: #F5F5F7;
+  color: #1D1D1F;
+  font-family: "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", -apple-system, sans-serif;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+}
+#nion-splash #ink, #nion-splash .mark, #nion-hold::before {
+  position: absolute;
+  left: 50%;
+  top: var(--ink-center);
+  transform: translate(-50%, -50%);
+  height: var(--film-height);
+  aspect-ratio: 16 / 9;
+  mask-image: radial-gradient(ellipse closest-side, black 76%, transparent);
+  pointer-events: none;
+}
+#nion-splash .mark, #nion-hold::before {
+  content: "";
+  background: url("ink-end.webp") center / cover no-repeat;
+}
+#nion-splash .stage, #nion-hold::after {
+  position: absolute;
+  top: var(--title-top);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#nion-splash .title, #nion-hold::after {
+  font-size: clamp(17px, 2.5vh, 26px);
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+#nion-hold { position: fixed; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+#nion-hold::after { content: "NION"; }
+@media (prefers-color-scheme: dark) {
+  #nion-splash, #nion-hold { background-color: #100F0F; color: #F2F0E5; }
+  #nion-splash #ink, #nion-splash .mark, #nion-hold::before { filter: invert(1) grayscale(1); }
+}

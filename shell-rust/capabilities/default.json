@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "default",
+  "description": "Default capabilities for DABAIKE main window, local core canvas, and embedded shell pages",
+  "local": true,
+  "remote": {
+    "urls": [
+      "http://127.0.0.1:*",
+      "http://dabaike.localhost",
+      "https://dabaike.localhost"
+    ]
+  },
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-start-dragging",
+    "allow-open-workspace-dir",
+    "allow-enter-failsafe",
+    "allow-reload-canvas",
+    "allow-restart-core",
+    "allow-get-shell-info",
+    "allow-get-core-logs",
+    "allow-start-bootstrap",
+    "allow-failsafe-list-snapshots",
+    "allow-failsafe-rollback",
+    "allow-capture-screen",
+    "allow-window-minimize",
+    "allow-window-toggle-maximize",
+    "allow-window-is-maximized",
+    "allow-window-close",
+    "allow-window-start-dragging"
+  ]
+}

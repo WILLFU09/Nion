@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-failsafe-rollback"
+description = "Enables the failsafe_rollback command without any pre-configured scope."
+commands.allow = ["failsafe_rollback"]
+
+[[permission]]
+identifier = "deny-failsafe-rollback"
+description = "Denies the failsafe_rollback command without any pre-configured scope."
+commands.deny = ["failsafe_rollback"]

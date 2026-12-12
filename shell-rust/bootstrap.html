@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白境 Baijing · 首次环境准备</title>
+  <style>
+    :root {
+      --bg: #F8F8F6;
+      --surface: rgba(255, 255, 255, 0.88);
+      --ink: #1C1C1A;
+      --muted: #5C5C56;
+      --subtle: #63635D;
+      --line: rgba(28, 28, 26, 0.08);
+      --line-strong: rgba(28, 28, 26, 0.14);
+      --green: #166534;
+      --red: #A31E15;
+      --red-bg: rgba(163, 30, 21, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 580px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 30px 28px 24px;
+      box-shadow: 0 12px 36px rgba(28, 28, 26, 0.045);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: rise 240ms var(--ease) both;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .orb {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EFEFEB 100%);
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(28, 28, 26, 0.05);
+      display: grid;
+      place-items: center;
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+    .orb.paused { animation: none; }
+    .ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(28, 28, 26, 0.14);
+      border-top-color: var(--ink);
+      animation: spin 950ms linear infinite;
+    }
+    .orb.done .ring {
+      animation: none;
+      border-color: var(--green);
+      background: rgba(30, 122, 70, 0.14);
+    }
+    .orb.error .ring {
+      animation: none;
+      border-color: var(--red);
+    }
+    h1 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(28, 28, 26, 0.07);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 38%;
+      border-radius: 999px;
+      background: var(--ink);
+      animation: glide 1.6s var(--ease) infinite;
+    }
+    .bar.done { animation: none; width: 100%; background: var(--green); }
+    .bar.error { animation: none; width: 100%; background: var(--red); }
+
+    .log-box {
+      height: 210px;
+      overflow-y: auto;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #F2F2EE;
+      border: 1px solid var(--line);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #3E3E3A;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .error-tip {
+      display: none;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12.5px;
+    }
+    .error-tip.show { display: block; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-group {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: transform 140ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease);
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ink);
+      color: #F8F8F6;
+    }
+    .btn-primary:hover:not(:disabled) { background: #2E2E2B; }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #F4F4F0; }
+    .btn-secondary.active {
+      background: rgba(28, 28, 26, 0.08);
+      border-color: rgba(28, 28, 26, 0.25);
+    }
+    .mirror-tag {
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+    .workspace-line {
+      font-size: 11.5px;
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes glide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel">
+    <div class="hero">
+      <div class="orb" id="orb"><div class="ring"></div></div>
+      <div>
+        <h1 id="headline">正在为白境准备运行环境</h1>
+        <p class="sub" id="subtitle">首次启动需要安装本地界面依赖，完成后会自动进入白板。</p>
+      </div>
+    </div>
+
+    <div class="track"><div class="bar" id="bar"></div></div>
+
+    <div class="log-box" id="logBox">正在检测本地工作区与运行依赖…</div>
+
+    <div class="error-tip" id="errorTip"></div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button id="btnRetry" class="btn-primary">重试</button>
+        <button id="btnMirror" class="btn-secondary">切换国内镜像</button>
+      </div>
+      <span class="mirror-tag" id="mirrorTag">当前源：默认官方源</span>
+    </div>
+
+    <div class="workspace-line" id="workspaceLine">工作区：初始化中…</div>
+  </section>
+
+  <script>
+    const tauriInvoke = window.__TAURI__?.core?.invoke;
+    const tauriListen = window.__TAURI__?.event?.listen;
+    const shellMeta = window.__DABAIKE_SHELL__ || {};
+    let useMirror = Boolean(shellMeta.useMirror);
+    let running = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function appendLog(line) {
+      const box = $("logBox");
+      if (box.textContent === "正在检测本地工作区与运行依赖…") box.textContent = "";
+      box.textContent += (box.textContent ? "\n" : "") + line;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function updateMirrorUI() {
+      $("btnMirror").classList.toggle("active", useMirror);
+      $("btnMirror").textContent = useMirror ? "已启用国内镜像（点此切回）" : "切换国内镜像";
+      $("mirrorTag").textContent = useMirror
+        ? "当前源：npmmirror (registry.npmmirror.com)"
+        : "当前源：默认官方源";
+    }
+
+    function setState(state, message) {
+      const orb = $("orb");
+      const bar = $("bar");
+      const tip = $("errorTip");
+      orb.className = "orb" + (state === "running" ? "" : " paused " + state);
+      bar.className = "bar" + (state === "running" ? "" : " " + state);
+      const locked = state === "running" || state === "done";
+      running = locked;
+      $("btnRetry").disabled = locked;
+      $("btnMirror").disabled = locked;
+
+      if (state === "running") {
+        tip.classList.remove("show");
+        $("headline").textContent = "正在为白境准备运行环境";
+        $("subtitle").textContent = message || "正在安装本地组件，请稍候…";
+      } else if (state === "done") {
+        tip.classList.remove("show");
+        $("headline").textContent = "准备完成，正在进入白境…";
+        $("subtitle").textContent = "本地内核已启动，马上呈现纯白画布。";
+      } else if (state === "error") {
+        $("headline").textContent = "环境安装遇到一点问题";
+        $("subtitle").textContent = "可以点击「切换国内镜像」或「重试」继续。";
+        tip.textContent = message || "依赖安装失败，请检查网络连接后重试。";
+        tip.classList.add("show");
+      }
+    }
+
+    async function runInstall() {
+      if (!tauriInvoke) return;
+      setState("running", useMirror ? "正在通过国内镜像安装依赖…" : "正在安装依赖…");
+      appendLog("→ 开始执行 bun install" + (useMirror ? " (国内镜像 https://registry.npmmirror.com)" : "") + "…");
+      try {
+        await tauriInvoke("start_bootstrap", { useMirror });
+      } catch (err) {
+        setState("error", String(err?.message || err));
+      }
+    }
+
+    $("btnRetry").addEventListener("click", () => {
+      if (!running) runInstall();
+    });
+
+    $("btnMirror").addEventListener("click", () => {
+      useMirror = !useMirror;
+      updateMirrorUI();
+      if (!running) runInstall();
+      else appendLog("→ 已切换镜像设置，将在下次重试或当前步骤结束后生效。");
+    });
+
+    (async () => {
+      updateMirrorUI();
+      if (shellMeta.workspaceDir) {
+        $("workspaceLine").textContent = "工作区：" + shellMeta.workspaceDir;
+      } else if (tauriInvoke) {
+        try {
+          const info = await tauriInvoke("get_shell_info");
+          if (info?.workspaceDir) $("workspaceLine").textContent = "工作区：" + info.workspaceDir;
+        } catch (_) {}
+      }
+
+      if (tauriListen) {
+        await tauriListen("bootstrap:log", (ev) => {
+          if (ev?.payload) appendLog(String(ev.payload));
+        });
+        await tauriListen("bootstrap:status", (ev) => {
+          const p = ev?.payload || {};
+          if (p.state) setState(p.state, p.message);
+        });
+      }
+
+      runInstall();
+    })();
+  </script>
+</body>
+</html>

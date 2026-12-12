@@ -1,0 +1,19 @@
+node_modules/
+grow/memory/
+artifacts/
+*.exe
+.env*
+*.p12
+*.p8
+*.pem
+*.key
+data/
+shell-rust/target/
+engine/*.exe
+engine/data/
+# 保留 engine/LICENSE 与 engine/README.md
+.impeccable/
+*.bak
+*.log
+.DS_Store
+Thumbs.db

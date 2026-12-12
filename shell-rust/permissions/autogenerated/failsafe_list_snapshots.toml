@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-failsafe-list-snapshots"
+description = "Enables the failsafe_list_snapshots command without any pre-configured scope."
+commands.allow = ["failsafe_list_snapshots"]
+
+[[permission]]
+identifier = "deny-failsafe-list-snapshots"
+description = "Denies the failsafe_list_snapshots command without any pre-configured scope."
+commands.deny = ["failsafe_list_snapshots"]
