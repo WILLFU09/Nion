@@ -37,7 +37,7 @@ ln -s ../../../MacOS/codeg-server "$rt/engine/codeg-server.exe"
 test -x "$rt/engine/codeg-server.exe"
 for exe in "$bin"/*; do
   file "$exe"
-  lipo -verify_arch arm64 "$exe"
+  lipo "$exe" -verify_arch arm64
   codesign --verify "$exe" 2>/dev/null || codesign --force --sign - "$exe"
 done
 (cd "$rt" && "$bin/bun" install --frozen-lockfile --ignore-scripts)
