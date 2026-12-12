@@ -113,13 +113,13 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     func checkOpening() {
         guard !openingDone && !closing else { return }
-        splash.evaluateJavaScript("typeof finished !== 'undefined' && finished ? (ink.ended ? 'ended' : 'skipped') : ''") { value, _ in
+        splash.evaluateJavaScript("typeof opening !== 'undefined' && opening ? opening + ':' + displayed : ''") { value, _ in
             guard let outcome = value as? String, !outcome.isEmpty else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { self.checkOpening() }; return
             }
             if smoke {
                 print("opening=\(outcome)")
-                if outcome != "ended" { return self.fail("动效未播完") }
+                if !outcome.hasPrefix("ended:") || (Int(outcome.split(separator: ":").last!) ?? 0) < 12 { self.result = 1 }
                 self.snapshot(self.splash, "opening")
             } else { self.openingDone = true; self.reveal() }
         }
@@ -150,6 +150,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func reveal() {
         guard openingDone && rendered && !closing && splash.superview != nil else { return }
         splash.removeFromSuperview()
+        splash.loadHTMLString("", baseURL: nil)
         window.makeFirstResponder(canvas)
         if smoke {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.snapshot(self.canvas, "canvas") }
@@ -162,6 +163,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                   let png = bitmap.representation(using: .png, properties: [:]) else { return self.fail("截图失败") }
             do { try png.write(to: workspace.appendingPathComponent(name + ".png")) }
             catch { return self.fail(error.localizedDescription) }
+            print("snapshot=\(workspace.appendingPathComponent(name + ".png").path)")
             if name == "opening" { self.openingDone = true; self.reveal() }
             else { self.checkAPI("watchdog") }
         }

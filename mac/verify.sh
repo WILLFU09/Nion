@@ -24,6 +24,9 @@ wait "$pid" || rc=$?
 sort -u "$tmp/tree" | tee artifacts/processes.txt
 cat artifacts/run.log
 echo "window_exit=$rc"
+while IFS= read -r shot; do
+  [[ "$shot" == "$TMPDIR"* && -f "$shot" ]] && cp "$shot" artifacts/
+done < <(sed -n 's/^snapshot=//p' artifacts/run.log)
 test "$rc" = 0
 grep -qx 'guard_exit=0' artifacts/run.log
 grep -qx 'codeg=ready' artifacts/run.log
