@@ -15,10 +15,17 @@ jobs:
         with:
           persist-credentials: false
       - run: bash mac/build.sh
+        id: package
       - run: bash mac/verify.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
+        if: always() && steps.package.outcome == 'success'
         with:
-          name: Nion-arm64-${{ github.run_id }}
-          path: artifacts/
+          name: Nion-arm64-${{ github.run_id }}-${{ job.status }}
+          path: |
+            artifacts/*.dmg
+            artifacts/SHA256SUMS.txt
+            artifacts/opening.png
+            artifacts/canvas.png
+            artifacts/processes.txt
+            artifacts/run.log
           retention-days: 7

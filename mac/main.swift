@@ -160,7 +160,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         view.takeSnapshot(with: nil) { image, _ in
             guard let data = image?.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data),
                   let png = bitmap.representation(using: .png, properties: [:]) else { return self.fail("截图失败") }
-            do { try png.write(to: self.workspace.appendingPathComponent(name + ".png")) }
+            do { try png.write(to: workspace.appendingPathComponent(name + ".png")) }
             catch { return self.fail(error.localizedDescription) }
             if name == "opening" { self.openingDone = true; self.reveal() }
             else { self.checkAPI("watchdog") }
@@ -173,6 +173,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         if route == "codeg/start" { request.httpMethod = "POST" }
         URLSession.shared.dataTask(with: request) { data, response, _ in
             DispatchQueue.main.async {
+                if smoke { print("\(route) HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)") }
                 guard (response as? HTTPURLResponse)?.statusCode == 200, let data = data,
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], json["ok"] as? Bool == true else { return self.fail(route) }
                 if route == "watchdog" {
