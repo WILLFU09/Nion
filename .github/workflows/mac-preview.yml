@@ -25,6 +25,7 @@ jobs:
             artifacts/*.dmg
             artifacts/SHA256SUMS.txt
             artifacts/opening.png
+            artifacts/reduced.png
             artifacts/canvas.png
             artifacts/processes.txt
             artifacts/run.log

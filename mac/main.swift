@@ -26,6 +26,8 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var rendered = false
     var closing = false
     var result: Int32 = 0
+    var replaying = false
+    var replay: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -80,6 +82,8 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let bar = NSMenu()
         let appMenu = NSMenu()
         bar.addItem(withTitle: "Nion", action: nil, keyEquivalent: "").submenu = appMenu
+        replay = appMenu.addItem(withTitle: "播放开场动画", action: #selector(playOpening), keyEquivalent: "")
+        replay.target = self
         appMenu.addItem(withTitle: "打开工作区", action: #selector(openWorkspace), keyEquivalent: "").target = self
         appMenu.addItem(withTitle: "退出 Nion", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "编辑")
@@ -111,15 +115,32 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     @objc func openWorkspace() { NSWorkspace.shared.open(workspace) }
 
+    @objc func playOpening() {
+        guard openingDone && !replaying && !closing else { return }
+        replaying = true
+        openingDone = false
+        splash.frame = window.contentView!.bounds
+        window.contentView!.addSubview(splash)
+        window.makeFirstResponder(splash)
+        let dir = resources.appendingPathComponent("opening")
+        splash.loadFileURL(dir.appendingPathComponent("replay.html"), allowingReadAccessTo: dir)
+        checkOpening()
+    }
+
     func checkOpening() {
         guard !openingDone && !closing else { return }
-        splash.evaluateJavaScript("typeof opening !== 'undefined' && opening ? opening + ':' + displayed : ''") { value, _ in
+        let mode = replaying ? "replay.html" : "index.html"
+        splash.evaluateJavaScript("location.pathname.endsWith('/\(mode)') && typeof finished !== 'undefined' && finished ? (ink.ended ? 'ended:' + ink.currentTime : reduced.matches ? 'reduced-motion' : 'skipped:' + ink.currentTime + ':' + ink.error?.code) : ''") { value, _ in
             guard let outcome = value as? String, !outcome.isEmpty else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { self.checkOpening() }; return
             }
             if smoke {
                 print("opening=\(outcome)")
-                if !outcome.hasPrefix("ended:") || (Int(outcome.split(separator: ":").last!) ?? 0) < 12 { self.result = 1 }
+                if outcome == "reduced-motion" && !self.replaying {
+                    self.snapshot(self.splash, "reduced")
+                    return
+                }
+                if !outcome.hasPrefix("ended:") || (Double(outcome.split(separator: ":").last!) ?? 0) < 1.9 { self.result = 1 }
                 self.snapshot(self.splash, "opening")
             } else { self.openingDone = true; self.reveal() }
         }
@@ -150,6 +171,7 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func reveal() {
         guard openingDone && rendered && !closing && splash.superview != nil else { return }
         splash.removeFromSuperview()
+        replaying = false
         splash.loadHTMLString("", baseURL: nil)
         window.makeFirstResponder(canvas)
         if smoke {
@@ -164,7 +186,11 @@ final class Desktop: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             do { try png.write(to: workspace.appendingPathComponent(name + ".png")) }
             catch { return self.fail(error.localizedDescription) }
             print("snapshot=\(workspace.appendingPathComponent(name + ".png").path)")
-            if name == "opening" { self.openingDone = true; self.reveal() }
+            if name == "reduced" {
+                self.openingDone = true
+                self.splash.removeFromSuperview()
+                NSApp.sendAction(self.replay.action!, to: self.replay.target, from: self.replay)
+            } else if name == "opening" { self.openingDone = true; self.reveal() }
             else { self.checkAPI("watchdog") }
         }
     }

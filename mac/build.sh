@@ -18,10 +18,8 @@ done
 iconutil -c icns "$out/Nion.iconset" -o "$res/Nion.icns"
 cp -R shell-rust/dist "$res/opening"
 sed -i '' 's|</head>|<style>.drag-bar{display:none!important}</style></head>|' "$res/opening/index.html"
-swift mac/frames.swift "$res/opening"
-cp mac/opening.js "$res/opening/"
-sed -i '' '/^  <script>$/,$d' "$res/opening/index.html"
-echo '<script src="film.js"></script><script src="opening.js"></script></body></html>' >> "$res/opening/index.html"
+# A deliberate menu request plays once even when automatic motion is off.
+sed 's/if (reduced.matches || document.hidden)/if (document.hidden)/' "$res/opening/index.html" > "$res/opening/replay.html"
 cp -R grow/AGENTS.md grow/brains grow/ui "$rt/grow/"
 cp mac/start.mjs package.json tsconfig.json bun.lock "$rt/"
 for source in core/*.ts; do
